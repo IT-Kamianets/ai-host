@@ -1,0 +1,73 @@
+{
+  "name": "@wawjs/ai-host",
+  "version": "0.1.0",
+  "description": "Turns the desktop app of the IT Kamianets AI Framework into an agent host: installs agent CLIs from npm and runs them, installs Ollama and downloads models. A Capacitor plugin with an Electron implementation.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/host.d.ts",
+      "import": "./dist/host.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "electron/dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "capacitor": {
+    "electron": {
+      "src": "electron"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IT-Kamianets/ai-host.git"
+  },
+  "homepage": "https://ai.itkamianets.com/packages/ai-host",
+  "bugs": {
+    "url": "https://github.com/IT-Kamianets/ai-host/issues"
+  },
+  "keywords": [
+    "agent",
+    "ai",
+    "electron",
+    "capacitor-plugin",
+    "ollama",
+    "itkamianets",
+    "ai-itkp"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"test/**/*.test.ts\"",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@wawjs/ai-core": "^0.4.2",
+    "@wawjs/ai-ollama": "^0.1.2"
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=7"
+  },
+  "devDependencies": {
+    "@capacitor/core": "^9.1.0",
+    "@types/node": "^24.10.0",
+    "typescript": "^7.0.2"
+  }
+}

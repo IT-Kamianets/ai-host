@@ -1,0 +1,41 @@
+# Agent Guide: ai-host
+
+`ai-host` is the **Host** package of the IT Kamianets AI Framework (AI ITKP): the desktop app as an agent
+host. It installs agent CLIs from npm and runs them, and installs Ollama and its models, on the user's
+computer. It replaced the deprecated Agent Server constructor (`ai-constructor-server`, `@wawjs/ai-server`).
+
+- Package page: https://ai.itkamianets.com/packages/ai-host
+- Used by: `ai-constructor-app` and the apps built from it (wawCode app), in their Electron build.
+
+Status: 0.1.0.
+
+## Source map
+
+| File | What it holds |
+|---|---|
+| `src/definitions.ts` | The plugin API (`AiHostPlugin`) and its types, shared by the web app and Electron. |
+| `src/index.ts` | The web entry: `AiHost = registerPlugin('AiHost')`, `hostAvailable()`. |
+| `src/host.ts` | `Host` (export `./node`): catalog, install with npm, start and stop agent processes, env, logs, Ollama through `@wawjs/ai-ollama`. |
+| `src/electron.ts` | The Electron plugin class: one `Host` in the app's user data folder; methods bridged by `@capawesome/capacitor-electron`. |
+| `electron/dist/plugin.mjs` | The entry the platform loads (`package.json` `capacitor.electron`). |
+
+## Rules
+
+- All agent logic stays in the agents; the host only installs, starts and configures them with the CLI
+  starter's flags (`--serve --port --home --workspaces --token-file --no-setup --cors`). Change the flags
+  only together with `ai-constructor-cli` and the agents.
+- Agents listen on 127.0.0.1 only. Tokens and variable values never leave this computer; `agents()` returns
+  variable names only.
+- Every argument that reaches a command is checked first (package, agent, variable and model names): on
+  Windows npm runs through a shell.
+- Ask the user before installing Ollama or downloading a model (the app does).
+- Node.js 24, TypeScript 7, ESM. `npm test` builds and runs `node --test` on `test/*.test.ts` against
+  `dist/`, with a fake agent CLI (no network).
+- Published to npm as `@wawjs/ai-host` with `NPM_TOKEN` through a temporary npmrc.
+
+## Writing and commits
+
+- Never use the em dash in any text: code, comments, docs or commit messages.
+- Commit messages carry no Co-Authored-By or other AI attribution.
+- When the API or status changes, update the site catalog (`ai.itkamianets.com`,
+  `src/data/catalog/packages.json`, `src/i18n/ua.json`) and the package docs in webart-work.
