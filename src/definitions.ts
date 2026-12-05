@@ -30,6 +30,8 @@ export interface HostAgent {
 	envPrefix?: string;
 	/** Names of the variables set for it (never the values). */
 	envSet: string[];
+	/** Values of the settings that are not secrets: *_PROVIDER, *_MODEL and OLLAMA_HOST. */
+	settings: Record<string, string>;
 	/** Variables the catalog says it needs. */
 	envNeeded: string[];
 	/** Where its projects get their folders. */

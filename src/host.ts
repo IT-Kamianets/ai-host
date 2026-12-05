@@ -15,6 +15,8 @@ const PACKAGE_NAME = /^(@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
 const AGENT_NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const ENV_NAME = /^[A-Z_][A-Z0-9_]*$/;
 const LOG_LINES = 300;
+/** Variables whose values are settings, not secrets, so the app may show them. */
+const PUBLIC_ENV = /(_PROVIDER|_MODEL)$|^OLLAMA_HOST$/;
 
 /** Runs a command and resolves with its output, or null when it is missing or fails. */
 export type Runner = (file: string, args: string[], options?: { cwd?: string; timeoutMs?: number }) => Promise<{ ok: boolean; output: string }>;
@@ -196,6 +198,7 @@ export class Host {
 			autostart: record.autostart,
 			...(record.envPrefix ? { envPrefix: record.envPrefix } : {}),
 			envSet: Object.keys(env).sort(),
+			settings: Object.fromEntries(Object.entries(env).filter(([key]) => PUBLIC_ENV.test(key))),
 			envNeeded: record.envNeeded,
 			workspaces: join(this.workspaces, record.name),
 			...(error ? { error } : {}),

@@ -38,12 +38,12 @@ needed in `electron/main.ts`.
 |---|---|
 | `status()` | Node.js and npm on this computer, the data folder. |
 | `catalog()` | The installable agents (`https://ai.itkamianets.com/agents.json`). |
-| `agents()` | Installed agents: version, port, `url`, `token`, running, the variables set (names only). |
+| `agents()` | Installed agents: version, port, `url`, `token`, running, the variables set (names only), and the values of settings that are not secrets (`*_PROVIDER`, `*_MODEL`, `OLLAMA_HOST`). |
 | `install({ name })`, `install({ package, name? })` | `npm install` into the host's folder; the catalog port, or the next free one. |
 | `update({ name })` | The newest version; restarts it when it ran. |
 | `uninstall({ name, purge? })` | Removes the package; sessions and projects stay unless `purge`. |
 | `start`, `stop`, `setAutostart` | Runs the agent; autostart agents start with the app and stop when it quits. |
-| `setEnv({ name, set?, unset? })` | Provider, model and API keys (`WAW_CODE_PROVIDER=ollama`, `ANTHROPIC_API_KEY=...`); restarts a running agent. Values never come back. |
+| `setEnv({ name, set?, unset? })` | Provider, model, API keys and an Ollama on another computer (`WAW_CODE_PROVIDER=ollama`, `OLLAMA_HOST=http://192.168.1.20:11434`, `ANTHROPIC_API_KEY=...`); restarts a running agent. Secret values never come back. |
 | `logs({ name })` | The agent's latest output lines. |
 | `ollama()` | Installed, running, version, downloaded models and the models that fit this computer. |
 | `installOllama()`, `startOllama()` | winget, Homebrew or the official script, then `ollama serve`. Ask the user first. |

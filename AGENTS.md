@@ -7,7 +7,7 @@ computer. It replaced the deprecated Agent Server constructor (`ai-constructor-s
 - Package page: https://ai.itkamianets.com/packages/ai-host
 - Used by: `ai-constructor-app` and the apps built from it (wawCode app), in their Electron build.
 
-Status: 0.1.0.
+Status: 0.1.1 (0.1.1: `settings` with the values that are not secrets).
 
 ## Source map
 
@@ -25,7 +25,7 @@ Status: 0.1.0.
   starter's flags (`--serve --port --home --workspaces --token-file --no-setup --cors`). Change the flags
   only together with `ai-constructor-cli` and the agents.
 - Agents listen on 127.0.0.1 only. Tokens and variable values never leave this computer; `agents()` returns
-  variable names only.
+  variable names only, plus the values of `*_PROVIDER`, `*_MODEL` and `OLLAMA_HOST`.
 - Every argument that reaches a command is checked first (package, agent, variable and model names): on
   Windows npm runs through a shell.
 - Ask the user before installing Ollama or downloading a model (the app does).

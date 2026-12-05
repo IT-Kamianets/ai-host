@@ -70,6 +70,7 @@ test('installs a catalog agent, runs it with the starter flags and stops it', as
 		const started = await host.start('fake');
 		assert.equal(started.running, true);
 		assert.deepEqual(started.envSet, ['FAKE_KEY', 'FAKE_PROVIDER']);
+		assert.deepEqual(started.settings, { FAKE_PROVIDER: 'ollama' });
 		const info = await (await fetch(`${started.url}/v1/info`, { headers: { authorization: `Bearer ${started.token}` } })).json();
 		assert.equal(info.agent.name, 'fake');
 		const logs = host.logLines('fake').join('\n');
