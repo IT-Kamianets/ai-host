@@ -7,7 +7,7 @@ computer. It replaced the deprecated Agent Server constructor (`ai-constructor-s
 - Package page: https://ai.itkamianets.com/packages/ai-host
 - Used by: `ai-constructor-app` and the apps built from it (wawCode app), in their Electron build.
 
-Status: 0.1.1 (0.1.1: `settings` with the values that are not secrets).
+Status: 0.1.2 (0.1.2: exports the Electron entry, which the platform imports by package path; 0.1.1: `settings` with the values that are not secrets).
 
 ## Source map
 

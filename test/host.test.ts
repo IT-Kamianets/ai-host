@@ -179,3 +179,9 @@ test('Ollama state joins the status, models and recommendations', async () => {
 	assert.deepEqual(events.map((e) => [e.status, e.done ?? false]), [['pulling', false], ['success', true]]);
 	await assert.rejects(host.pullModel('bad name', () => undefined), /not a model name/);
 });
+
+test('the Electron entry the platform imports is exported', async () => {
+	const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+	const entry = `./${pkg.capacitor.electron.src}/dist/plugin.mjs`;
+	assert.equal(pkg.exports[entry], entry);
+});
