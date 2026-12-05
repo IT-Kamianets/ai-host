@@ -1,4 +1,4 @@
-import { execFile, spawn, type ChildProcess } from 'node:child_process';
+import { exec, execFile, spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
@@ -21,15 +21,32 @@ const PUBLIC_ENV = /(_PROVIDER|_MODEL)$|^OLLAMA_HOST$/;
 /** Runs a command and resolves with its output, or null when it is missing or fails. */
 export type Runner = (file: string, args: string[], options?: { cwd?: string; timeoutMs?: number }) => Promise<{ ok: boolean; output: string }>;
 
+/**
+ * One argument for cmd.exe: quoted when it has spaces or shell characters. Arguments are names and
+ * paths the host checked, so they hold no quotes themselves.
+ */
+export function quoteWindowsArg(arg: string): string {
+	if (arg.includes('"')) throw new HostError('bad_request', `${arg} cannot be passed to a command.`);
+	return /[\s&|<>^()%!,;=]/.test(arg) ? `"${arg}"` : arg;
+}
+
 const defaultRunner: Runner = (file, args, options = {}) =>
 	new Promise((done) => {
-		execFile(
-			file,
-			args,
-			// npm is npm.cmd on Windows, which needs a shell. Arguments are checked before they get here.
-			{ cwd: options.cwd, timeout: options.timeoutMs ?? 15_000, windowsHide: true, shell: process.platform === 'win32', maxBuffer: 16 * 1024 * 1024 },
-			(error, stdout, stderr) => done({ ok: !error, output: `${stdout ?? ''}${stderr ?? ''}` }),
-		);
+		const settings = { cwd: options.cwd, timeout: options.timeoutMs ?? 15_000, windowsHide: true, maxBuffer: 16 * 1024 * 1024 };
+		const finish = (error: Error | null, stdout: string, stderr: string) => done({ ok: !error, output: `${stdout ?? ''}${stderr ?? ''}` });
+		if (process.platform === 'win32') {
+			// npm is npm.cmd on Windows, which runs only through cmd.exe: one quoted command line.
+			let line: string;
+			try {
+				line = [file, ...args].map(quoteWindowsArg).join(' ');
+			} catch (error) {
+				done({ ok: false, output: (error as Error).message });
+				return;
+			}
+			exec(line, settings, finish);
+		} else {
+			execFile(file, args, settings, finish);
+		}
 	});
 
 export interface HostOptions {

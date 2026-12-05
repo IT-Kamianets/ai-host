@@ -185,3 +185,11 @@ test('the Electron entry the platform imports is exported', async () => {
 	const entry = `./${pkg.capacitor.electron.src}/dist/plugin.mjs`;
 	assert.equal(pkg.exports[entry], entry);
 });
+
+test('Windows command arguments are quoted when they have spaces', async () => {
+	const { quoteWindowsArg } = await import('../dist/host.js');
+	assert.equal(quoteWindowsArg('install'), 'install');
+	assert.equal(quoteWindowsArg('C:\Users\John Smith\AppData'), '"C:\Users\John Smith\AppData"');
+	assert.equal(quoteWindowsArg('@wawjs/waw-code@latest'), '@wawjs/waw-code@latest');
+	assert.throws(() => quoteWindowsArg('a"b'), /cannot be passed/);
+});
