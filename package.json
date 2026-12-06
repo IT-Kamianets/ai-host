@@ -79,6 +79,6 @@
     "typescript": "^7.0.2"
   },
   "bin": {
-    "ai-host": "./dist/cli.js"
+    "ai-host": "dist/cli.js"
   }
 }
