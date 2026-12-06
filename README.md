@@ -67,6 +67,47 @@ this computer and goes only to the app. Installing needs npm (it comes with
 
 For Node.js without Electron, `@wawjs/ai-host/node` exports the `Host` class that does the work.
 
+## Server
+
+The same host runs on an Ubuntu 24.04 server. nginx serves the web app on the server's IP over HTTP,
+and from the web app you install agents and connect the site's domain: the server gets the HTTPS
+certificate itself.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/IT-Kamianets/ai-host/master/server/setup.sh | sudo bash
+# another web app: ... | sudo bash -s -- --app IT-Kamianets/ai-constructor-app
+```
+
+`setup.sh` installs Node.js 24, nginx, certbot and ufw (SSH, HTTP and HTTPS only), adds 1 GB of swap
+below 2 GB of memory, installs `@wawjs/ai-host` and runs `ai-host serve` as the `ai-host` service (user
+`ai`, data in `/var/lib/ai-host`, project folders in `/srv/ai-host`). It downloads the web app from the
+`gh-pages` branch of `--app` (default `WebArtWork/code.webart.work`, the wawCode app) to `/var/www/ai-host`
+and prints the host key. Run it again to update ai-host and the web app.
+
+Then open `http://<server IP>/computer`, sign in with the key (`sudo ai-host key` shows it, `--new`
+replaces it), install an agent, give it a provider key and set the domain:
+
+1. At the DNS provider, add an A record for the domain with the server's IP (and remove AAAA records that
+   point elsewhere).
+2. Enter the domain (and, optionally, an email for certificate notices) in the Domain section.
+3. The host fetches `http://<domain>/host/v1/challenge` to check that the domain leads to this server, then
+   `/usr/local/sbin/ai-host-domain` (the only command the `ai` user may run with sudo) adds a server block
+   for it, runs `certbot --nginx --redirect` and the site moves to HTTPS. certbot renews it on its own.
+
+The IP keeps answering over HTTP, so the key and chats travel unencrypted there: use it for testing.
+
+How it fits together:
+
+| Path | Served by |
+|---|---|
+| `/host/v1/info`, `/host/v1/challenge` | `ai-host serve`, open to everyone. |
+| `/host/v1/call/<method>`, `/host/v1/events` | `ai-host serve`, with `Authorization: Bearer <host key>`: every method of the API above, plus `domain()`, `setDomain({ domain, email? })` and `removeDomain()`. |
+| `/agents/<name>/...` | Proxied to the agent on 127.0.0.1; the agent checks its own token. Agents' `url` is `/agents/<name>`. |
+| everything else | The web app files. |
+
+In the browser, `HostServerClient` (the API over HTTP with the key) and `detectServerHost()` (is this
+site served by a server host?) come from `@wawjs/ai-host`; `HostServer` from `@wawjs/ai-host/server`.
+
 ## Development
 
 ```bash

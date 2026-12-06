@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Adds or removes the site's domain in nginx and gets its Let's Encrypt certificate. Root only: setup.sh
+# installs it as /usr/local/sbin/ai-host-domain and lets the ai user (the ai-host service) run it with
+# sudo, nothing else. ai-host checks that the domain points at this server before it calls this.
+#
+#   ai-host-domain set <domain> [email]    prints NGINX OK, then HTTPS OK when the certificate is in place
+#   ai-host-domain remove <domain>
+set -uo pipefail
+
+ACTION="${1:-}"
+DOMAIN="${2:-}"
+EMAIL="${3:-}"
+DOMAIN_RE='^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+EMAIL_RE='^[^[:space:]@"'"'"'\\]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,63}$'
+
+fail() {
+	echo "$1" >&2
+	exit "${2:-1}"
+}
+
+[ "$(id -u)" -eq 0 ] || fail "Run as root."
+[[ "$DOMAIN" =~ $DOMAIN_RE ]] && [ "${#DOMAIN}" -le 253 ] || fail "Not a domain name: $DOMAIN" 2
+
+AVAILABLE="/etc/nginx/sites-available/ai-host-domain-$DOMAIN"
+ENABLED="/etc/nginx/sites-enabled/ai-host-domain-$DOMAIN"
+
+case "$ACTION" in
+	set)
+		if [ -n "$EMAIL" ]; then
+			[[ "$EMAIL" =~ $EMAIL_RE ]] || fail "Not an email: $EMAIL" 2
+			ACCOUNT=(-m "$EMAIL")
+		else
+			ACCOUNT=(--register-unsafely-without-email)
+		fi
+		# certbot adds the HTTPS server and the redirect to this file; keep it when it is there.
+		if [ ! -f "$AVAILABLE" ]; then
+			cat > "$AVAILABLE" <<NGINX
+server {
+	listen 80;
+	listen [::]:80;
+	server_name ${DOMAIN};
+	include snippets/ai-host.conf;
+}
+NGINX
+		fi
+		ln -sf "$AVAILABLE" "$ENABLED"
+		if ! nginx -t 2>&1; then
+			rm -f "$ENABLED" "$AVAILABLE"
+			fail "nginx rejected the site for $DOMAIN; nothing was changed." 3
+		fi
+		systemctl reload nginx
+		echo "NGINX OK"
+		if certbot --nginx -d "$DOMAIN" "${ACCOUNT[@]}" --agree-tos --non-interactive --redirect \
+			--cert-name "$DOMAIN" --keep-until-expiring 2>&1; then
+			echo "HTTPS OK"
+		else
+			fail "certbot could not get a certificate for $DOMAIN (its message is above). The site still works over http://$DOMAIN." 4
+		fi
+		;;
+	remove)
+		rm -f "$ENABLED" "$AVAILABLE"
+		certbot delete --cert-name "$DOMAIN" --non-interactive >/dev/null 2>&1 || true
+		nginx -t 2>&1 && systemctl reload nginx
+		echo "REMOVED"
+		;;
+	*)
+		fail "Usage: ai-host-domain set <domain> [email] | remove <domain>" 2
+		;;
+esac

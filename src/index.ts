@@ -2,6 +2,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { AiHostPlugin } from './definitions.js';
 
 export type * from './definitions.js';
+export { detectServerHost, HostServerClient, HostServerError } from './server-client.js';
 
 /** The npm name of this package. */
 export const packageName = '@wawjs/ai-host';

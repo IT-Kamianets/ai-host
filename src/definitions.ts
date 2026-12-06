@@ -85,6 +85,30 @@ export interface PullProgressEvent {
 	error?: string;
 }
 
+/** The domain of a server host (ai-host serve), set from the web app. */
+export interface DomainState {
+	/** The domain, such as agents.example.com; null while the server answers on its IP only. */
+	name: string | null;
+	/** Let's Encrypt notices go here. */
+	email?: string;
+	/** True when the certificate was issued and HTTP redirects to HTTPS. */
+	https: boolean;
+	/** The site addresses that work now. */
+	urls: string[];
+	/** Why the last change did not finish (the DNS check or certbot), when it did not. */
+	error?: string;
+	updatedAt?: string;
+}
+
+/** GET /host/v1/info of a server host: open to everyone, so the web app can tell it runs on one. */
+export interface ServerInfo {
+	host: 'ai-host';
+	version: string;
+	/** The web app signs in to the server with the host key (`sudo ai-host key`). */
+	keyRequired: true;
+	domain: { name: string | null; https: boolean };
+}
+
 /**
  * The host's API, as the web app sees it. Every method runs in the desktop app's main process; in a
  * browser the plugin is not available (check hostAvailable()).

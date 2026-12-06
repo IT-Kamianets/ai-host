@@ -66,6 +66,8 @@ export interface HostOptions {
 	onChange?: () => void;
 	/** Ollama functions; default @wawjs/ai-ollama (loaded when first used). */
 	ollama?: OllamaApi;
+	/** The address the app uses for an agent; default http://127.0.0.1:<port>. A server host gives /agents/<name>. */
+	agentUrl?: (agent: { name: string; port: number }) => string;
 }
 
 export interface OllamaApi {
@@ -209,7 +211,7 @@ export class Host {
 			package: record.package,
 			version: record.version,
 			port: record.port,
-			url: `http://127.0.0.1:${record.port}`,
+			url: this.options.agentUrl?.(record) ?? `http://127.0.0.1:${record.port}`,
 			token: await this.token(record.name),
 			running: this.running.has(record.name),
 			autostart: record.autostart,
@@ -377,6 +379,11 @@ export class Host {
 			return this.start(name);
 		}
 		return this.view(record);
+	}
+
+	/** The port of an installed agent, or null; the server host proxies /agents/<name>/ to it. */
+	async portOf(name: string): Promise<number | null> {
+		return (await this.state()).agents[name]?.port ?? null;
 	}
 
 	logLines(name: string): string[] {
