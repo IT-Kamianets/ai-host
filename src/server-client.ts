@@ -112,6 +112,9 @@ export class HostServerClient implements AiHostPlugin {
 	async pullModel(options: { name: string }) {
 		await this.call('pullModel', options);
 	}
+	async cancelPull(options: { name: string }) {
+		await this.call('cancelPull', options);
+	}
 	removeModel(options: { name: string }) {
 		return this.call<Awaited<ReturnType<AiHostPlugin['removeModel']>>>('removeModel', options);
 	}

@@ -8,7 +8,7 @@ web app sets the site's domain and its HTTPS certificate. It replaced the deprec
 - Package page: https://ai.itkamianets.com/packages/ai-host
 - Used by: `ai-constructor-app` and the apps built from it (wawCode app): the Electron build, and the web build when a server host serves it.
 
-Status: 0.2.0 (0.2.0: the server host, `ai-host serve` behind nginx with `setup.sh`, the host key, the agent proxy and the domain with its certificate, and `HostServerClient` for the web app; 0.1.3: npm on Windows gets one quoted command line, so folders with spaces work; 0.1.2: exports the Electron entry, which the platform imports by package path; 0.1.1: `settings` with the values that are not secrets).
+Status: 0.2.1 (0.2.1: `cancelPull({ name })` stops a model download and the `pullProgress` event ends with `cancelled: true`; 0.2.0: the server host, `ai-host serve` behind nginx with `setup.sh`, the host key, the agent proxy and the domain with its certificate, and `HostServerClient` for the web app; 0.1.3: npm on Windows gets one quoted command line, so folders with spaces work; 0.1.2: exports the Electron entry, which the platform imports by package path; 0.1.1: `settings` with the values that are not secrets).
 
 ## Source map
 

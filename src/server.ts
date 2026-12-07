@@ -77,6 +77,7 @@ export class HostServer {
 			installOllama: () => h.installOllama(),
 			startOllama: () => h.startOllama(),
 			pullModel: async (o) => void h.pullModel(name(o), (event: PullProgressEvent) => this.broadcast('pullProgress', event)),
+			cancelPull: async (o) => void h.cancelPull(name(o)),
 			removeModel: (o) => h.removeModel(name(o)),
 			domain: () => this.domain(),
 			setDomain: (o) => this.setDomain(String(o['domain'] ?? ''), o['email'] ? String(o['email']) : ''),

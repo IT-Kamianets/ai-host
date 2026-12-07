@@ -76,7 +76,7 @@ export interface OllamaApi {
 	install(): Promise<void>;
 	start(): Promise<void>;
 	list(): Promise<Array<{ name: string; sizeBytes: number }>>;
-	pull(name: string, onProgress: (p: { status: string; percent: number; completedBytes: number; totalBytes: number }) => void): Promise<void>;
+	pull(name: string, onProgress: (p: { status: string; percent: number; completedBytes: number; totalBytes: number }) => void, signal?: AbortSignal): Promise<void>;
 	remove(name: string): Promise<void>;
 	recommend(): Promise<Array<{ name: string; sizeBytes: number; runsOn: 'gpu' | 'unified' | 'cpu'; reason: string }>>;
 }
@@ -126,7 +126,7 @@ export class Host {
 	private readonly running = new Map<string, Running>();
 	private readonly logs = new Map<string, string[]>();
 	private readonly errors = new Map<string, string>();
-	private readonly pulls = new Set<string>();
+	private readonly pulls = new Map<string, AbortController>();
 	private nodeCommand?: { file: string; env: Record<string, string>; version: string; builtIn: boolean };
 	private stateCache?: HostState;
 	private ollamaApi?: OllamaApi;
@@ -525,7 +525,7 @@ export class Host {
 			install: () => o.installOllama(),
 			start: () => o.startOllama(),
 			list: () => o.listModels(),
-			pull: (name, onProgress) => o.pullModel(name, onProgress),
+			pull: (name, onProgress, signal) => o.pullModel(name, onProgress, signal ? { signal } : undefined),
 			remove: (name) => o.removeModel(name),
 			recommend: async () => o.recommendModels(await detectSystem()),
 		};
@@ -563,16 +563,30 @@ export class Host {
 	async pullModel(name: string, onProgress: (event: PullProgressEvent) => void): Promise<void> {
 		if (!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,199}$/.test(name)) throw new HostError('bad_request', `${name} is not a model name.`);
 		if (this.pulls.has(name)) return;
-		this.pulls.add(name);
-		const o = await this.ollamaFns();
+		const controller = new AbortController();
+		this.pulls.set(name, controller);
 		try {
-			await o.pull(name, (p) => onProgress({ name, ...p }));
+			const o = await this.ollamaFns();
+			await o.pull(name, (p) => onProgress({ name, ...p }), controller.signal);
+			if (controller.signal.aborted) throw new Error('cancelled');
 			onProgress({ name, status: 'success', percent: 100, completedBytes: 0, totalBytes: 0, done: true });
 		} catch (error) {
-			onProgress({ name, status: 'error', percent: 0, completedBytes: 0, totalBytes: 0, done: true, error: error instanceof Error ? error.message : String(error) });
+			if (controller.signal.aborted) {
+				onProgress({ name, status: 'cancelled', percent: 0, completedBytes: 0, totalBytes: 0, done: true, cancelled: true });
+			} else {
+				onProgress({ name, status: 'error', percent: 0, completedBytes: 0, totalBytes: 0, done: true, error: error instanceof Error ? error.message : String(error) });
+			}
 		} finally {
 			this.pulls.delete(name);
 		}
+	}
+
+	/** Stops a running download; false when none runs for this model. What was fetched stays on disk. */
+	cancelPull(name: string): boolean {
+		const controller = this.pulls.get(name);
+		if (!controller) return false;
+		controller.abort();
+		return true;
 	}
 
 	async removeModel(name: string): Promise<OllamaState> {

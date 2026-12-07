@@ -180,6 +180,42 @@ test('Ollama state joins the status, models and recommendations', async () => {
 	await assert.rejects(host.pullModel('bad name', () => undefined), /not a model name/);
 });
 
+test('a model download can be cancelled', async () => {
+	let started: (() => void) | undefined;
+	const running = new Promise<void>((resolve) => (started = resolve));
+	const host = new Host({
+		root: join(tmpdir(), 'ai-host-cancel-unused'),
+		ollama: {
+			detect: async () => ({ installed: true, running: true, host: 'http://127.0.0.1:11434' }),
+			installCommand: () => '',
+			install: async () => undefined,
+			start: async () => undefined,
+			list: async () => [],
+			pull: (_name, onProgress, signal) =>
+				new Promise<void>((_resolve, reject) => {
+					onProgress({ status: 'pulling', percent: 10, completedBytes: 1, totalBytes: 10 });
+					started?.();
+					signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+				}),
+			remove: async () => undefined,
+			recommend: async () => [],
+		},
+	});
+	const events: Array<{ status: string; done?: boolean; cancelled?: boolean; error?: string }> = [];
+	const pulling = host.pullModel('qwen3:4b', (e) => events.push(e));
+
+	await running;
+	assert.equal(host.cancelPull('other:1b'), false);
+	assert.equal(host.cancelPull('qwen3:4b'), true);
+	await pulling;
+	assert.deepEqual(events.map((e) => [e.status, e.done ?? false, e.cancelled ?? false, e.error ?? '']), [
+		['pulling', false, false, ''],
+		['cancelled', true, true, ''],
+	]);
+	// Nothing runs now, and the same model can be downloaded again.
+	assert.equal(host.cancelPull('qwen3:4b'), false);
+});
+
 test('the Electron entry the platform imports is exported', async () => {
 	const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 	const entry = `./${pkg.capacitor.electron.src}/dist/plugin.mjs`;

@@ -83,6 +83,8 @@ export interface PullProgressEvent {
 	totalBytes: number;
 	done?: boolean;
 	error?: string;
+	/** The download was stopped by `cancelPull`; `done` is true and there is no `error`. */
+	cancelled?: boolean;
 }
 
 /** The domain of a server host (ai-host serve), set from the web app. */
@@ -136,6 +138,11 @@ export interface AiHostPlugin {
 	startOllama(): Promise<OllamaState>;
 	/** Starts a model download; progress arrives as pullProgress events. Ask the user first: models are large. */
 	pullModel(options: { name: string }): Promise<void>;
+	/**
+	 * Stops a model download. The end arrives as a pullProgress event with `cancelled: true`. What was
+	 * already downloaded stays, so a later download of the same model continues from there.
+	 */
+	cancelPull(options: { name: string }): Promise<void>;
 	removeModel(options: { name: string }): Promise<OllamaState>;
 	addListener(event: 'pullProgress', listener: (event: PullProgressEvent) => void): Promise<{ remove: () => Promise<void> }>;
 	addListener(event: 'agentsChanged', listener: () => void): Promise<{ remove: () => Promise<void> }>;

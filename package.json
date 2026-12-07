@@ -1,6 +1,6 @@
 {
   "name": "@wawjs/ai-host",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The agent host of the IT Kamianets AI Framework: installs agent CLIs from npm and runs them, in the desktop app (a Capacitor plugin with an Electron implementation) or on a server (ai-host serve behind nginx, with the domain and its HTTPS certificate set from the web app). Also installs Ollama and downloads models.",
   "license": "MIT",
   "type": "module",

@@ -43,6 +43,7 @@ export class AiHost {
 			'installOllama',
 			'startOllama',
 			'pullModel',
+			'cancelPull',
 			'removeModel',
 		],
 	};
@@ -109,6 +110,10 @@ export class AiHost {
 	/** Returns at once; progress and the end arrive as pullProgress events. */
 	async pullModel(options: { name: string }) {
 		void this.host.pullModel(options.name, (event) => this.context.notifyListeners('pullProgress', event));
+	}
+	/** The end arrives as a pullProgress event with `cancelled: true`. */
+	async cancelPull(options: { name: string }) {
+		this.host.cancelPull(options.name);
 	}
 	removeModel(options: { name: string }) {
 		return this.host.removeModel(options.name);

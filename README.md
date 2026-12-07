@@ -48,6 +48,7 @@ needed in `electron/main.ts`.
 | `ollama()` | Installed, running, version, downloaded models and the models that fit this computer. |
 | `installOllama()`, `startOllama()` | winget, Homebrew or the official script, then `ollama serve`. Ask the user first. |
 | `pullModel({ name })`, `removeModel({ name })` | Downloads in the background with `pullProgress` events. Ask the user first: models are large. |
+| `cancelPull({ name })` | Stops a download; a `pullProgress` event with `cancelled: true` ends it. What was already fetched stays, so the next download continues from there. |
 
 Events: `agentsChanged` (an agent started, stopped or changed) and `pullProgress`.
 
