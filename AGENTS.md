@@ -58,7 +58,7 @@ from the release pull request (Changesets, npm trusted publishing over OIDC with
    changeset; the Preview job publishes a pkg.pr.new build (never commit its URL).
 6. After the owner merges, the Release workflow opens or updates "chore(release): publish". Check its version bump
    and `CHANGELOG.md` entry and tell the owner; merging it releases. `CHANGELOG.md` is written by Changesets, never by hand.
-7. Our own `@wawjs/*` packages are `dependencies` with `^` ranges (Changesets raises them, never by hand); framework
+7. Our own `@wawjs/*` packages are `dependencies` at exact versions (owner decision 2026-12-20): never `^`, `~` or `||`, and `.npmrc` has `save-exact=true`. Raise one with `npm install @wawjs/<package>@<version>` in a pull request, after npm serves that version; framework
    libraries are `peerDependencies` with a bounded caret range, never `>=`.
 
 ## Writing and commits

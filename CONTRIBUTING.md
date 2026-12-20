@@ -46,7 +46,8 @@ Nobody publishes, tags or creates a GitHub release by hand. `npm run release:dry
 
 ## Dependencies
 
-Our own `@wawjs/*` packages are `dependencies` with `^` ranges, so installing this package installs them.
+Our own `@wawjs/*` packages are `dependencies` at exact versions, so installing this package installs exactly them
+(owner decision 2026-12-20: never `^`, `~` or `||`; `.npmrc` has `save-exact=true`).
 Framework and host libraries (`@capacitor/core`) are `peerDependencies` with a caret range of the supported
-major; never `>=` without an upper bound. Update a range with `npm install @wawjs/<package>@latest` in a pull
-request with a changeset.
+major; never `>=` without an upper bound. Raise an exact version with `npm install @wawjs/<package>@<version>` in a
+pull request with a changeset, after npm serves it.
