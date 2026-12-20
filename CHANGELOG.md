@@ -1,5 +1,11 @@
 # @wawjs/ai-host
 
+## 0.2.3
+
+### Patch Changes
+
+- [#3](https://github.com/IT-Kamianets/ai-host/pull/3) [`f5c8c95`](https://github.com/IT-Kamianets/ai-host/commit/f5c8c9515f8e79a55c8a07f413b95e6cd032c6e1) Thanks [@CrackerakiUA](https://github.com/CrackerakiUA)! - Dependencies are pinned to exact versions (the versions this release was tested with), so every install of a given version gets the same tree.
+
 ## 0.2.2
 
 ### Patch Changes
